@@ -1,0 +1,112 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "Key management",
+            "Effect": "Allow",
+            "Principal": {
+                "AWS": [
+                    "arn:aws:iam::${account_id}:root",
+                    "${admin_sso_role_arn}"
+                ]
+            },
+            "Action": [
+                "kms:UpdateKeyDescription",
+                "kms:UpdateAlias",
+                "kms:UntagResource",
+                "kms:TagResource",
+                "kms:ScheduleKeyDeletion",
+                "kms:RevokeGrant",
+                "kms:RetireGrant",
+                "kms:PutKeyPolicy",
+                "kms:ListRetireableGrants",
+                "kms:ListResourceTags",
+                "kms:ListKeys",
+                "kms:ListKeyPolicies",
+                "kms:ListGrants",
+                "kms:ListAliases",
+                "kms:GetKeyRotationStatus",
+                "kms:GetKeyPolicy",
+                "kms:EnableKeyRotation",
+                "kms:EnableKey",
+                "kms:DisableKeyRotation",
+                "kms:DisableKey",
+                "kms:DescribeKey",
+                "kms:DeleteAlias",
+                "kms:CreateKey",
+                "kms:CreateGrant",
+                "kms:CreateAlias",
+                "kms:CancelKeyDeletion"
+            ],
+            "Resource": "*"
+        },
+        {
+            "Sid": "SSO key usage",
+            "Effect": "Allow",
+            "Principal": {
+                "AWS": [
+                    "${admin_sso_role_arn}"
+                ]
+            },
+            "Action": [
+                "kms:ReEncryptTo",
+                "kms:ReEncryptFrom",
+                "kms:GenerateDataKeyWithoutPlaintext",
+                "kms:GenerateDataKeyPairWithoutPlaintext",
+                "kms:GenerateDataKeyPair",
+                "kms:GenerateDataKey",
+                "kms:Encrypt",
+                "kms:DescribeKey",
+                "kms:Decrypt"
+            ],
+            "Resource": "*"
+        },
+        {
+            "Sid": "Packer AMI key usage",
+            "Effect": "Allow",
+            "Principal": {
+                "AWS": "${web_ec2_role_arn}"
+            },
+            "Action": [
+                "kms:RetireGrant",
+                "kms:ReEncryptTo",
+                "kms:ReEncryptFrom",
+                "kms:ListGrants",
+                "kms:GenerateDataKeyWithoutPlaintext",
+                "kms:GenerateDataKeyPairWithoutPlaintext",
+                "kms:GenerateDataKeyPair",
+                "kms:GenerateDataKey",
+                "kms:DescribeKey",
+                "kms:CreateGrant"
+            ],
+            "Resource": "*"
+        },
+        {
+            "Sid": "AWS Services",
+            "Effect": "Allow",
+            "Principal": {
+                "Service": [
+                    "cloudwatch.amazonaws.com",
+                    "logs.${region}.amazonaws.com",
+                    "logging.s3.amazonaws.com",
+                    "events.amazonaws.com"
+                ]
+            },
+            "Action": [
+                "kms:RetireGrant",
+                "kms:ReEncryptTo",
+                "kms:ReEncryptFrom",
+                "kms:ListGrants",
+                "kms:GenerateDataKeyWithoutPlaintext",
+                "kms:GenerateDataKeyPairWithoutPlaintext",
+                "kms:GenerateDataKeyPair",
+                "kms:GenerateDataKey",
+                "kms:Encrypt",
+                "kms:DescribeKey",
+                "kms:Decrypt",
+                "kms:CreateGrant"
+            ],
+            "Resource": "*"
+        }
+    ]
+}

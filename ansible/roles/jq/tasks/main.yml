@@ -1,0 +1,4 @@
+- name: Install JQ to allow for mounting of EBS volumes
+  dnf:
+    name: jq
+    state: latest

@@ -1,0 +1,4 @@
+- name: Install telnet for network access checks
+  dnf:
+    name: telnet
+    state: latest

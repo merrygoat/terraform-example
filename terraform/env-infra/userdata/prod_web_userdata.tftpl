@@ -1,0 +1,30 @@
+#!/bin/bash
+
+# Setup
+exec > >(tee /var/log/user-data.log | logger -t user-data -s 2>/dev/console) 2>&1
+
+printf "Start: $(date)"
+
+INSTANCE_ID=$(ec2-metadata -i | awk '{print $2}')
+
+# Exports volume
+EXPORT_EBS_CHECK_COUNT=0
+EXPORT_EBS_TIMEOUT=30
+EXPORT_EBS_ID=$(aws ec2 describe-volumes --filters Name=tag:Name,Values=${web_volume_tag} --query "Volumes[*].{ID:VolumeId,Tag:Tags}" | jq -r '.[] | .ID')
+
+aws ec2 attach-volume --volume-id $EXPORT_EBS_ID --instance-id $INSTANCE_ID --device /dev/xvdf && printf "\nAttaching /root/export EBS volume ...\n"
+
+# Wait until disk is attached, then mount
+until [[ -b /dev/nvme1n1p1 ]] || [[ $EXPORT_EBS_CHECK_COUNT -eq $EXPORT_EBS_TIMEOUT ]]; do
+    echo -e "$(( EXPORT_EBS_CHECK_COUNT++ ))... \c"
+    printf "\n"
+    sleep 1
+done
+[[ $EXPORT_EBS_CHECK_COUNT -eq $EXPORT_EBS_TIMEOUT ]] && alert_maintenace_sns "Attachment of /root/export EBS volume"
+
+export_uuid="$(blkid -o value -s UUID /dev/nvme1n1p1)"
+mount -t xfs /dev/nvme1n1p1 /root/export && printf "\nMounting of /root/export EBS volume successful.\n" || alert_maintenace_sns "Mounting of /root/export EBS volume"
+echo "UUID=$export_uuid /root/export  xfs  defaults,nofail  0  2" >> /etc/fstab && printf "\nAdding /root/export EBS volume fstab entry successful.\n" || alert_maintenace_sns "Adding /root/export EBS volume fstab entry"
+
+printf "\nEnd: $(date)"
+exit 0

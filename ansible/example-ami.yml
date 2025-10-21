@@ -1,0 +1,15 @@
+---
+- hosts: all
+  become: true
+  become_user: root
+  become_method: sudo
+  tasks:
+    - name: Add /opt to root PATH
+      command: echo 'export PATH="/opt:$PATH"' >> /root/.bashrc
+      become: true
+  roles:
+    - dnf
+    - jq
+    - telnet
+
+
